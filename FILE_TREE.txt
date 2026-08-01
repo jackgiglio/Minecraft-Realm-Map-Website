@@ -1,0 +1,187 @@
+📦 Minecraft Realm Map Website
+│
+├─ 📄 README.md ⭐
+│  └─ Main documentation - START HERE!
+│
+├─ 📄 QUICKSTART.md
+│  └─ Detailed setup & usage guide (300+ lines)
+│
+├─ 📄 IMPLEMENTATION_COMPLETE.md
+│  └─ Project summary & feature list
+│
+├─ 📄 ARCHITECTURE.py
+│  └─ Technical deep dive (500+ lines)
+│
+├─ 🐍 main.py ⭐
+│  ├─ Flask server setup
+│  ├─ REST API endpoints
+│  │  ├─ GET /                    (HTML interface)
+│  │  ├─ GET /api/status          (JSON: world status)
+│  │  ├─ GET /api/map             (PNG: heightmap image)
+│  │  └─ GET /api/chunks          (JSON: region list)
+│  ├─ File watcher (auto-update detection)
+│  ├─ WorldChangeHandler (file monitoring)
+│  └─ initialize_world() (auto-detect world)
+│
+├─ 🐍 world_parser.py ⭐
+│  ├─ WorldParser class
+│  ├─ get_region_files()           (find .mca files)
+│  ├─ parse_region_file()          (read binary format)
+│  ├─ _extract_heightmap_from_chunk()
+│  ├─ generate_height_map_image()   (PIL render)
+│  └─ find_world_directory()        (auto-detect)
+│
+├─ 🌐 templates/
+│  └─ index.html ⭐
+│     ├─ HTML structure
+│     ├─ CSS styling (dark theme)
+│     ├─ Leaflet map setup
+│     ├─ Sidebar with tabs
+│     │  ├─ Info Tab (status, controls)
+│     │  ├─ Chunks Tab (region browser)
+│     │  └─ Legend Tab (terrain colors)
+│     └─ JavaScript
+│        ├─ initMap()              (startup)
+│        ├─ refreshMap()           (reload image)
+│        ├─ checkForUpdates()      (poll server)
+│        ├─ updateStatus()         (fetch status)
+│        ├─ loadChunks()           (list regions)
+│        └─ switchTab()            (UI navigation)
+│
+├─ 🪟 run_server.bat
+│  └─ One-click startup (auto-detect world)
+│
+├─ 🪟 run_server_custom.bat
+│  └─ Startup with custom world path prompt
+│
+├─ 📋 requirements.txt
+│  ├─ flask              (web server)
+│  ├─ flask-cors         (cross-origin support)
+│  ├─ pillow             (image processing)
+│  ├─ watchdog           (file monitoring)
+│  └─ [other dependencies]
+│
+├─ 📁 demo_world/
+│  └─ region/           (empty demo world for testing)
+│
+├─ 📁 __pycache__/
+│  └─ (Python cache - auto-generated)
+│
+└─ 📁 .venv/            (Virtual environment - auto-created)
+   └─ [Python packages]
+
+
+═══════════════════════════════════════════════════════════════
+
+QUICK START:
+  1. cd C:\Users\jack7\PycharmProjects\realm_map_website
+  2. run_server.bat
+  3. Open: http://localhost:5000
+  4. Build in Minecraft → Map updates automatically!
+
+═══════════════════════════════════════════════════════════════
+
+KEY FEATURES:
+  ✅ Real-time heightmap rendering
+  ✅ Automatic world file monitoring
+  ✅ Auto-detect Minecraft world directory
+  ✅ Interactive Leaflet.js map viewer
+  ✅ REST API for integration
+  ✅ Color-coded terrain visualization
+  ✅ Mobile-friendly responsive design
+  ✅ Cross-platform (Windows/Mac/Linux)
+
+═══════════════════════════════════════════════════════════════
+
+DOCUMENTATION:
+  📖 README.md              → Start here!
+  📖 QUICKSTART.md          → Detailed setup guide
+  📖 ARCHITECTURE.py        → Technical documentation
+  📖 IMPLEMENTATION_COMPLETE.md → Feature summary
+  💬 Inline comments        → Code-level docs
+
+═══════════════════════════════════════════════════════════════
+
+HOW IT WORKS:
+
+Your Minecraft World
+        ↓
+   (Build stuff)
+        ↓
+    .mca files updated
+        ↓
+   Watchdog detects
+        ↓
+   Server regenerates map
+        ↓
+   Browser polls /api/status
+        ↓
+   Sees timestamp changed
+        ↓
+   Requests /api/map
+        ↓
+   Displays updated map ✨
+
+═══════════════════════════════════════════════════════════════
+
+CUSTOMIZATION OPTIONS:
+
+  Change map resolution:
+    world_parser.py → generate_height_map_image(width=2048, height=2048)
+
+  Change update frequency:
+    templates/index.html → setInterval(checkForUpdates, 2000)
+
+  Change terrain colors:
+    world_parser.py → BLOCK_COLORS dictionary
+
+  Change port:
+    main.py → app.run(port=8080)
+
+═══════════════════════════════════════════════════════════════
+
+TROUBLESHOOTING:
+
+  Q: "World not found"
+  A: Set MINECRAFT_WORLD_PATH environment variable
+     See QUICKSTART.md for examples
+
+  Q: Map shows blank
+  A: Wait 5-10 seconds for first load, or check world has terrain
+
+  Q: Map not updating
+  A: Check world files are saving, see QUICKSTART.md for debugging
+
+  Q: Can't connect to localhost:5000
+  A: Check firewall isn't blocking port 5000
+
+═══════════════════════════════════════════════════════════════
+
+PROJECT STATS:
+
+  ✓ Lines of Code:        ~400
+  ✓ Documentation Lines:  ~1200
+  ✓ Total Files:          11
+  ✓ Total Size:           ~75KB
+  ✓ Python Version:       3.8+
+  ✓ Dependencies:         5 (flask, pillow, watchdog, etc.)
+
+═══════════════════════════════════════════════════════════════
+
+NEXT STEPS:
+
+  1. Test with demo world:
+     run_server.bat → http://localhost:5000
+
+  2. Try with your world:
+     run_server_custom.bat → enter your world path
+
+  3. Share with friends:
+     Give them your IP:5000 address
+
+  4. Customize:
+     Edit colors, resolution, update speed as desired
+
+═══════════════════════════════════════════════════════════════
+
+🗺️ Happy mapping! 🎮✨
