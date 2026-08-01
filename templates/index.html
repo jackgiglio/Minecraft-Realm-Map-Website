@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft Realm Map</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a1a;
+            color: #fff;
+        }
+        
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+        
+        .sidebar {
+            width: 300px;
+            background: #2d2d2d;
+            padding: 20px;
+            overflow-y: auto;
+            border-right: 2px solid #444;
+        }
+        
+        .map-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        #map {
+            flex: 1;
+            background: #87ceeb;
+        }
+        
+        h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #4CAF50;
+        }
+        
+        h2 {
+            font-size: 16px;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            color: #66BB6A;
+            border-bottom: 2px solid #444;
+            padding-bottom: 8px;
+        }
+        
+        .status-box {
+            background: #3d3d3d;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            font-size: 12px;
+        }
+        
+        .status-label {
+            color: #aaa;
+        }
+        
+        .status-value {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        
+        .control-panel {
+            background: #3d3d3d;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+            margin-bottom: 8px;
+        }
+        
+        button:hover {
+            background: #45a049;
+        }
+        
+        button:disabled {
+            background: #666;
+            cursor: not-allowed;
+        }
+        
+        .chunk-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .chunk-item {
+            background: #3d3d3d;
+            padding: 8px;
+            margin: 5px 0;
+            border-radius: 4px;
+            font-size: 11px;
+            border-left: 3px solid #4CAF50;
+        }
+        
+        .legend {
+            background: #3d3d3d;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 15px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 6px 0;
+            font-size: 12px;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+            margin-right: 8px;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 10px;
+            background: #4CAF50;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+        }
+        
+        .tab-button {
+            flex: 1;
+            padding: 8px;
+            background: #3d3d3d;
+            color: #999;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+        
+        .tab-button.active {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <h1>🗺️ Realm Map</h1>
+            
+            <div class="tabs">
+                <button class="tab-button active" onclick="switchTab('info')">Info</button>
+                <button class="tab-button" onclick="switchTab('chunks')">Chunks</button>
+                <button class="tab-button" onclick="switchTab('legend')">Legend</button>
+            </div>
+            
+            <!-- Info Tab -->
+            <div id="info-tab" class="tab-content active">
+                <div class="control-panel">
+                    <button onclick="refreshMap()">🔄 Refresh Map</button>
+                    <button onclick="resetView()">🎯 Reset View</button>
+                </div>
+                
+                <div class="status-box" id="status">
+                    <div class="status-item">
+                        <span class="status-label">Status:</span>
+                        <span class="status-value" id="world-status">Loading...</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Last Update:</span>
+                        <span class="status-value" id="last-update">--:--:--</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Chunks:</span>
+                        <span class="status-value" id="chunk-count">0</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Chunks Tab -->
+            <div id="chunks-tab" class="tab-content">
+                <div class="loading" id="chunks-loading">
+                    <div class="spinner"></div> Loading chunks...
+                </div>
+                <div id="chunks-content" class="chunk-list"></div>
+            </div>
+            
+            <!-- Legend Tab -->
+            <div id="legend-tab" class="tab-content">
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #222222;"></div>
+                        <span>Lowest Elevation</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #888888;"></div>
+                        <span>Mid Elevation</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #EEEEEE;"></div>
+                        <span>Highest Elevation</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #87ceeb;"></div>
+                        <span>No Data</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="map-container">
+            <div id="map"></div>
+        </div>
+    </div>
+
+    <script>
+        let map;
+        let mapLayer;
+        const TILE_SIZE = 1024;
+        
+        // Initialize Leaflet map
+        function initMap() {
+            map = L.map('map', {
+                crs: L.CRS.Simple,
+                minZoom: 0,
+                maxZoom: 5,
+            });
+            
+            // Set initial view
+            map.setView([-512, 512], 0);
+            
+            // Load initial map
+            refreshMap();
+            
+            // Poll for updates
+            setInterval(checkForUpdates, 5000);
+            
+            // Load initial status and chunks
+            updateStatus();
+            loadChunks();
+        }
+        
+        function refreshMap() {
+            const loading = document.getElementById('status');
+            loading.style.opacity = '0.5';
+            
+            // Remove old layer
+            if (mapLayer) {
+                map.removeLayer(mapLayer);
+            }
+            
+            // Add new layer with cache-busting
+            const timestamp = new Date().getTime();
+            mapLayer = L.imageOverlay(
+                `/api/map?t=${timestamp}`,
+                [[-TILE_SIZE, 0], [0, TILE_SIZE]]
+            ).addTo(map);
+            
+            loading.style.opacity = '1';
+        }
+        
+        function resetView() {
+            map.setView([-512, 512], 0);
+            map.fitBounds([[-TILE_SIZE, 0], [0, TILE_SIZE]]);
+        }
+        
+        function updateStatus() {
+            fetch('/api/status')
+                .then(r => r.json())
+                .then(data => {
+                    document.getElementById('world-status').textContent = 
+                        data.world_loaded ? '✓ Online' : '✗ Offline';
+                    
+                    if (data.last_update) {
+                        const date = new Date(data.last_update);
+                        document.getElementById('last-update').textContent = 
+                            date.toLocaleTimeString();
+                    }
+                })
+                .catch(e => console.error('Status update failed:', e));
+        }
+        
+        function loadChunks() {
+            const loading = document.getElementById('chunks-loading');
+            const content = document.getElementById('chunks-content');
+            
+            loading.style.display = 'block';
+            content.innerHTML = '';
+            
+            fetch('/api/chunks')
+                .then(r => r.json())
+                .then(data => {
+                    document.getElementById('chunk-count').textContent = data.total_chunks;
+                    
+                    content.innerHTML = data.chunks
+                        .slice(0, 20)
+                        .map(c => `<div class="chunk-item">📍 Chunk [${c.rx}, ${c.rz}]</div>`)
+                        .join('');
+                    
+                    if (data.total_chunks > 20) {
+                        content.innerHTML += `<div class="chunk-item">... and ${data.total_chunks - 20} more</div>`;
+                    }
+                    
+                    loading.style.display = 'none';
+                })
+                .catch(e => {
+                    console.error('Chunks load failed:', e);
+                    loading.style.display = 'none';
+                });
+        }
+        
+        let lastUpdateTime = null;
+        
+        function checkForUpdates() {
+            fetch('/api/status')
+                .then(r => r.json())
+                .then(data => {
+                    if (data.last_update && data.last_update !== lastUpdateTime) {
+                        lastUpdateTime = data.last_update;
+                        console.log('Map updated, refreshing...');
+                        refreshMap();
+                    }
+                })
+                .catch(e => console.error('Update check failed:', e));
+        }
+        
+        function switchTab(tab) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
+            
+            // Show selected tab
+            document.getElementById(`${tab}-tab`).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        // Start when page loads
+        window.addEventListener('load', initMap);
+    </script>
+</body>
+</html>
